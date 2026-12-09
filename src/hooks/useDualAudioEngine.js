@@ -5,6 +5,7 @@ import {
   listAudioDevices,
   onDevicesChanged,
   onEngineStatusChanged,
+  quitApp,
   removeOutputDevice,
   setOutputDelay,
   setOutputMute,
@@ -24,6 +25,7 @@ const DEFAULT_SETTINGS = {
   bufferMs: 60,
   autoReconnect: true,
   driftCompensation: true,
+  minimizeToTray: true,
 };
 
 export function useDualAudioEngine() {
@@ -269,6 +271,16 @@ export function useDualAudioEngine() {
     }
   }, []);
 
+  const quit = useCallback(async () => {
+    setBusyAction(true);
+    try {
+      await quitApp();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusyAction(false);
+    }
+  }, []);
+
   return {
     defaultDevice: snapshot.defaultDevice,
     secondaryDevices,
@@ -289,5 +301,6 @@ export function useDualAudioEngine() {
     start,
     stop,
     saveSettings,
+    quit,
   };
 }

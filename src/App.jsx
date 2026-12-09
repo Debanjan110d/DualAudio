@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import {
+  Coffee,
   Headphones,
   Play,
+  Power,
   RefreshCw,
   Settings,
   ShieldCheck,
@@ -9,6 +11,7 @@ import {
   Square,
 } from "lucide-react";
 import { formatEngineStatusLabel } from "./components/PrimarySourceCard.jsx";
+import { SUPPORT_CONFIG } from "./config/support.js";
 import { useDualAudioEngine } from "./hooks/useDualAudioEngine.js";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
@@ -114,6 +117,17 @@ function App() {
                 Start Audio Duplication
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={engine.quit}
+              disabled={engine.busyAction}
+              title="Stop audio routing and exit DualAudio completely"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-rose-500/40 hover:bg-rose-950/40 hover:text-rose-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"
+            >
+              <Power className="h-3.5 w-3.5" aria-hidden="true" />
+              Quit
+            </button>
           </div>
         </header>
 
@@ -179,11 +193,34 @@ function App() {
           />
         )}
 
-        <footer className="flex items-center gap-2 rounded-xl border border-slate-800/70 bg-slate-900/40 px-4 py-3 text-xs text-slate-400">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
-          <span>
-            Temporary user-space audio routing only. DualAudio never changes your Windows default devices, installs virtual audio drivers, or leaves background processes running after exit.
-          </span>
+        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/70 bg-slate-900/40 px-4 py-3 text-xs text-slate-400">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
+            <span>
+              Temporary user-space audio routing. Closing the window minimizes to the system tray; click Quit to stop routing and exit.
+            </span>
+          </div>
+
+          {SUPPORT_CONFIG.buyMeAChaiUrl ? (
+            <a
+              href={SUPPORT_CONFIG.buyMeAChaiUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+            >
+              <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+              Buy Me a Chai
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActiveTab("settings")}
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+            >
+              <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+              Buy Me a Chai
+            </button>
+          )}
         </footer>
       </div>
     </div>

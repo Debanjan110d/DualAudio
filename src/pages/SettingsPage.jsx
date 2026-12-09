@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Coffee, ExternalLink, ShieldCheck } from "lucide-react";
+import { SUPPORT_CONFIG } from "../config/support.js";
 import { getSystemSafetySnapshot } from "../services/tauri.js";
 
 export default function SettingsPage({ settings, onSaveSettings }) {
@@ -29,7 +30,7 @@ export default function SettingsPage({ settings, onSaveSettings }) {
           Audio Engine & Synchronization
         </h2>
         <p className="mt-1 text-xs text-slate-400">
-          Changes to buffer size apply when starting duplication; drift compensation and auto-reconnection take effect immediately.
+          Changes to buffer size apply when starting duplication; drift compensation, auto-reconnection, and tray behavior apply immediately.
         </p>
 
         <div className="mt-5 space-y-5">
@@ -119,6 +120,32 @@ export default function SettingsPage({ settings, onSaveSettings }) {
             />
           </div>
 
+          <div className="flex items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+            <div className="max-w-lg">
+              <label
+                htmlFor="minimize-tray-toggle"
+                className="text-sm font-medium text-slate-100"
+              >
+                Run in Background Tray on Window Close
+              </label>
+              <p className="mt-0.5 text-xs text-slate-400">
+                When enabled, closing the window hides DualAudio to the Windows system tray so duplication continues uninterrupted. Use Quit in the header or tray menu to stop audio and exit completely.
+              </p>
+            </div>
+            <input
+              id="minimize-tray-toggle"
+              type="checkbox"
+              checked={settings.minimizeToTray}
+              onChange={(e) =>
+                onSaveSettings({
+                  ...settings,
+                  minimizeToTray: e.target.checked,
+                })
+              }
+              className="h-4 w-4 cursor-pointer accent-sky-400"
+            />
+          </div>
+
           <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300">
             <p className="font-medium text-slate-100">
               Synchronization Note for Bluetooth Hardware
@@ -133,9 +160,50 @@ export default function SettingsPage({ settings, onSaveSettings }) {
               Launch Behavior & System Policy
             </p>
             <p className="mt-1 leading-relaxed text-slate-400">
-              Automatic Windows startup launch is disabled by design. DualAudio runs strictly on demand and leaves zero background services or startup tasks when closed.
+              Automatic Windows startup launch is disabled by design. DualAudio runs strictly on demand and leaves zero background services or startup tasks once quit.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="support-chai-heading"
+        className="rounded-xl border border-amber-500/25 bg-slate-900/70 p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300">
+              <Coffee className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h2
+                id="support-chai-heading"
+                className="text-base font-semibold text-slate-100"
+              >
+                Buy Me a Chai
+              </h2>
+              <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-slate-400">
+                DualAudio is free, open-source, and has no ads or telemetry. If it helped you share audio without virtual cables, consider supporting ongoing maintenance with a cup of chai.
+              </p>
+            </div>
+          </div>
+
+          {SUPPORT_CONFIG.buyMeAChaiUrl ? (
+            <a
+              href={SUPPORT_CONFIG.buyMeAChaiUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/25"
+            >
+              <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+              Buy Me a Chai
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-[11px] text-slate-400">
+              Configure URL in src/config/support.js
+            </span>
+          )}
         </div>
       </section>
 

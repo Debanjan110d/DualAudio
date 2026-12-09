@@ -16,6 +16,7 @@ vi.mock("./services/tauri.js", () => ({
   setOutputMute: vi.fn(),
   setOutputDelay: vi.fn(),
   updateEngineSettings: vi.fn(),
+  quitApp: vi.fn(),
   onDevicesChanged: vi.fn(),
   onEngineStatusChanged: vi.fn(),
 }));
@@ -190,16 +191,30 @@ describe("DualAudio Dashboard & Settings UI", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByText("Audio Engine & Synchronization")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Buy Me a Chai" })).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Jitter Buffer Size"), {
       target: { value: "80" },
     });
     expect(tauriService.updateEngineSettings).toHaveBeenCalled();
 
+    fireEvent.click(screen.getByLabelText("Run in Background Tray on Window Close"));
+    expect(tauriService.updateEngineSettings).toHaveBeenCalledTimes(2);
+
     fireEvent.click(screen.getByRole("button", { name: "Inspect Current Defaults" }));
     await waitFor(() => {
       expect(screen.getByText("mic-1")).toBeInTheDocument();
     });
+  });
+
+  it("invokes quitApp when clicking Quit", async () => {
+    tauriService.quitApp.mockResolvedValueOnce();
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText("WH-1000XM5 Stereo")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Quit" }));
+    expect(tauriService.quitApp).toHaveBeenCalledTimes(1);
   });
 
   it("displays an actionable error banner when device enumeration fails", async () => {

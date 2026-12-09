@@ -49,6 +49,10 @@ export async function updateEngineSettings(settings) {
   return invoke("update_engine_settings", { settings });
 }
 
+export async function quitApp() {
+  return invoke("quit_app");
+}
+
 export async function onDevicesChanged(handler) {
   return listen("devices-changed", (event) => {
     handler(event.payload);

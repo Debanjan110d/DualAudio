@@ -37,6 +37,16 @@ Artifacts produced under `src-tauri/target/release/`:
 
 ## Installation & Uninstallation
 
-- **Installer:** Run `DualAudio_0.1.0_x64-setup.exe`. It installs strictly for the current user (`%LOCALAPPDATA%`) without requesting UAC elevation, without installing virtual audio drivers, and without registering Windows services or startup entries.
+- **Installer:** Run `DualAudio_0.1.0_x64-setup.exe`. It installs strictly for the current user (`%LOCALAPPDATA%`) without requesting UAC elevation, creates **Start Menu** and **Desktop** shortcuts, registers a standard Windows uninstaller, and installs zero virtual audio drivers, services, or startup entries.
 - **Portable:** Copy `dualaudio.exe` to any folder and launch it directly.
-- **Uninstall:** Remove via Windows *Installed apps* (or the uninstaller in `%LOCALAPPDATA%\DualAudio`), or simply delete the portable `dualaudio.exe`. No residual drivers or audio policy changes exist to clean up.
+- **Background Tray & Exit:** Closing the window hides DualAudio to the Windows system tray when *Run in Background Tray on Window Close* is enabled. Clicking **Quit** in the window header or **Quit DualAudio** in the tray menu stops audio routing and exits the process completely.
+- **Uninstall:** Remove via Windows *Installed apps* (which also removes the Start Menu and Desktop shortcuts), or delete the portable `dualaudio.exe`.
+
+## Product Website (`website/`)
+
+```powershell
+cd D:\projects\DualAudio\website
+npm install
+npm test
+npm run build
+```

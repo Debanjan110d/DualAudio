@@ -27,6 +27,10 @@ pub enum OutputPlaybackStatus {
     Error,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 /// User-adjustable engine settings persisted in memory / UI state.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -37,6 +41,9 @@ pub struct EngineSettings {
     pub auto_reconnect: bool,
     /// Enable gentle clock-drift compensation using buffer fill feedback.
     pub drift_compensation: bool,
+    /// Keep DualAudio running in the Windows system tray when the window is closed.
+    #[serde(default = "default_true")]
+    pub minimize_to_tray: bool,
 }
 
 impl Default for EngineSettings {
@@ -45,6 +52,7 @@ impl Default for EngineSettings {
             buffer_ms: 60,
             auto_reconnect: true,
             drift_compensation: true,
+            minimize_to_tray: true,
         }
     }
 }

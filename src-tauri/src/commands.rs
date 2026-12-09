@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
@@ -12,6 +13,8 @@ use crate::safety::{SafetyVerificationReport, SystemAudioSnapshot, capture_syste
 pub struct AppState {
     pub router: Arc<Mutex<AudioRouter>>,
     pub watcher: Mutex<Option<crate::audio::device_manager::DeviceWatcher>>,
+    pub minimize_to_tray: Arc<AtomicBool>,
+    pub quit_requested: Arc<AtomicBool>,
 }
 
 /// Basic application and backend readiness metadata returned to the frontend.
@@ -73,6 +76,11 @@ pub fn start_duplication(
     targets: Vec<OutputTargetConfig>,
     settings: Option<EngineSettings>,
 ) -> Result<EngineTelemetry, String> {
+    if let Some(ref cfg) = settings {
+        state
+            .minimize_to_tray
+            .store(cfg.minimize_to_tray, Ordering::Release);
+    }
     let mut router = state
         .router
         .lock()
@@ -183,12 +191,15 @@ pub fn set_output_delay(
         .map_err(|e| e.to_string())
 }
 
-/// Updates engine buffer, auto-reconnect, and clock-drift compensation settings.
+/// Updates engine buffer, auto-reconnect, clock-drift, and tray behavior settings.
 #[tauri::command]
 pub fn update_engine_settings(
     state: State<'_, AppState>,
     settings: EngineSettings,
 ) -> Result<EngineSettings, String> {
+    state
+        .minimize_to_tray
+        .store(settings.minimize_to_tray, Ordering::Release);
     let mut router = state
         .router
         .lock()
@@ -207,6 +218,21 @@ pub fn get_engine_status(state: State<'_, AppState>) -> Result<EngineTelemetry, 
         .lock()
         .map_err(|_| "Audio engine lock poisoned".to_string())?;
     Ok(router.telemetry())
+}
+
+/// Stops audio routing and exits DualAudio completely (releasing all background resources).
+#[tauri::command]
+pub fn quit_app(app: AppHandle, state: State<'_, AppState>) {
+    state.quit_requested.store(true, Ordering::Release);
+    if let Ok(mut guard) = state.router.lock() {
+        let _ = guard.stop();
+    }
+    if let Ok(mut guard) = state.watcher.lock()
+        && let Some(mut watcher) = guard.take()
+    {
+        watcher.stop();
+    }
+    app.exit(0);
 }
 
 #[cfg(test)]

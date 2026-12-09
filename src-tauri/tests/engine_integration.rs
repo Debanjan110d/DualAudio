@@ -113,6 +113,7 @@ fn integration_repeated_start_stop_cycles_clean_up_and_leave_system_unchanged() 
                 buffer_ms: 80,
                 auto_reconnect: true,
                 drift_compensation: true,
+                ..Default::default()
             }),
         );
         let report = router.stop().unwrap();
