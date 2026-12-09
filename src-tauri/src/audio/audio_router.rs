@@ -132,6 +132,15 @@ impl AudioRouter {
             self.settings = next_settings;
         }
 
+        if targets.is_empty() {
+            return Err(AudioError::InvalidConfig(
+                "Select at least one additional output device before starting".to_string(),
+            ));
+        }
+        for target in &targets {
+            target.validate()?;
+        }
+
         self.status = EngineStatus::Initializing;
         self.last_error = None;
         self.last_safety_report = None;
