@@ -616,10 +616,13 @@ mod tests {
 
     #[test]
     fn windows_read_only_enumeration_runs_without_panic() {
-        let result = enumerate_render_devices();
-        assert!(
-            result.is_ok(),
-            "Expected read-only WASAPI enumeration to succeed: {result:?}"
-        );
+        match enumerate_render_devices() {
+            Ok(_) => {}
+            Err(AudioError::Enumeration(msg)) | Err(AudioError::ComInit(msg)) => {
+                // Headless CI runners (e.g. Windows Server VMs) often disable Windows Audio Service.
+                eprintln!("Skipping host WASAPI enumeration check: {msg}");
+            }
+            Err(other) => panic!("Unexpected enumeration error: {other:?}"),
+        }
     }
 }

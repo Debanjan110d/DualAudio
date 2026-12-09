@@ -544,7 +544,9 @@ mod tests {
     #[test]
     fn windows_wasapi_loopback_capture_starts_and_stops_cleanly() {
         // Verify real WASAPI loopback initialization on the host default render endpoint if present.
-        let devices = crate::audio::device_manager::enumerate_render_devices().unwrap();
+        let Ok(devices) = crate::audio::device_manager::enumerate_render_devices() else {
+            return;
+        };
         if devices.default_device.is_none() {
             return;
         }
