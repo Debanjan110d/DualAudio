@@ -1,5 +1,9 @@
 pub mod audio_buffer;
+pub mod audio_router;
 pub mod audio_state;
 pub mod capture;
 pub mod device_manager;
 pub mod errors;
+pub mod playback;
+pub mod resampler;
+pub mod synchronization;
