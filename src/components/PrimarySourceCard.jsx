@@ -46,7 +46,32 @@ export function DeviceKindIcon({ kind, className = "h-4 w-4" }) {
   }
 }
 
-export default function PrimarySourceCard({ device, captureStatus = "idle" }) {
+export function formatEngineStatusLabel(status) {
+  switch (status) {
+    case "idle":
+      return "Idle";
+    case "initializing":
+      return "Initializing";
+    case "capturingAudio":
+      return "Capturing Audio";
+    case "playing":
+      return "Playing";
+    case "deviceDisconnected":
+      return "Device Disconnected";
+    case "reconnecting":
+      return "Reconnecting";
+    case "error":
+      return "Error";
+    default:
+      return "Idle";
+  }
+}
+
+export default function PrimarySourceCard({ device, telemetry }) {
+  const rmsDb = telemetry?.captureRmsDb ?? -96;
+  const meterPercent = Math.max(0, Math.min(100, ((rmsDb + 72) / 72) * 100));
+  const captureStatusLabel = formatEngineStatusLabel(telemetry?.status ?? "idle");
+
   return (
     <section
       aria-labelledby="primary-source-heading"
@@ -91,20 +116,40 @@ export default function PrimarySourceCard({ device, captureStatus = "idle" }) {
             </div>
             <div>
               <dt className="text-slate-500">Capture Status</dt>
-              <dd className="mt-0.5 font-medium capitalize text-slate-200">
-                {captureStatus}
+              <dd className="mt-0.5 font-medium text-slate-200">
+                {captureStatusLabel}
               </dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-slate-500">Native Mix Format</dt>
+              <dt className="text-slate-500">Mix Format</dt>
               <dd className="mt-0.5 font-mono text-slate-200">
                 {formatAudioSpec(device.format)}
               </dd>
             </div>
           </dl>
 
+          <div>
+            <div className="mb-1.5 flex items-center justify-between text-xs">
+              <span className="text-slate-400">Loopback Signal Level</span>
+              <span className="font-mono text-slate-300">
+                {telemetry?.captureFramesTotal > 0
+                  ? `${rmsDb.toFixed(1)} dBFS`
+                  : "Inactive"}
+              </span>
+            </div>
+            <div
+              className="h-2 w-full overflow-hidden rounded-full bg-slate-800"
+              aria-hidden="true"
+            >
+              <div
+                className="h-full rounded-full bg-sky-400 transition-[width] duration-150"
+                style={{ width: `${meterPercent}%` }}
+              />
+            </div>
+          </div>
+
           <p className="text-xs leading-relaxed text-slate-400">
-            Windows continues playing normally to this device. DualAudio captures its audio via WASAPI loopback and never routes duplicated audio back into it.
+            Windows continues playing normally to this device. DualAudio taps its mix via WASAPI loopback and never routes audio back into it.
           </p>
         </div>
       ) : (
@@ -113,7 +158,7 @@ export default function PrimarySourceCard({ device, captureStatus = "idle" }) {
             No Default Playback Device Found
           </h2>
           <p className="mt-1 text-xs text-slate-400">
-            Connect or enable a playback device in Windows Sound Settings, then click Refresh Devices.
+            Enable or connect a playback device in Windows Sound Settings, then click Refresh Devices.
           </p>
         </div>
       )}
