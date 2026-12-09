@@ -1,38 +1,34 @@
 # DualAudio
 
-**DualAudio** is a lightweight, open-source Windows desktop application for playing the same system audio through multiple physical audio output devices simultaneously (for example, Bluetooth headphones + wired headphones).
+**DualAudio** is a lightweight, open-source Windows desktop application that lets two or more people listen to the same Windows system audio through different physical output devices simultaneously (for example, Bluetooth headphones + wired headphones).
 
 ## How It Works
 
-1. Windows continues playing audio normally through your existing **default playback device** (the primary output).
-2. DualAudio captures that audio using **WASAPI shared-mode loopback** in Rust.
-3. DualAudio duplicates the captured audio to one or more **secondary output devices** with independent volume and mute controls.
+1. Windows continues playing audio normally through your current **default playback device** (the **primary output**).
+2. DualAudio captures that audio using **WASAPI shared-mode loopback** entirely in Rust.
+3. DualAudio copies the captured audio to one or more **secondary output devices** with independent volume, mute, and sync-offset controls.
 
-DualAudio operates strictly as a temporary user-space routing layer: it never changes your Windows default devices, never installs virtual audio drivers, and never requires administrator privileges.
+DualAudio never routes duplicated audio back into the active Windows default device, never alters your Windows default audio settings, and never installs virtual audio drivers.
 
-## Current Status
+## Supported Devices
 
-- **Phase 0:** Architecture & system-safety baseline documented ([docs/architecture.md](docs/architecture.md), [docs/system-safety.md](docs/system-safety.md)).
-- **Phase 1:** Tauri 2 + React (JavaScript) + Vite + Tailwind CSS + Rust application shell initialized.
-- **Next:** Phase 2 — Read-only Windows audio device enumeration and live hotplug notifications.
+- Wired headphones & headsets
+- Bluetooth A2DP headphones & speakers
+- USB headphones & USB DACs
+- Built-in & external desktop speakers
+- HDMI / DisplayPort audio outputs
 
-## Development Commands
+## Known Limitations
 
-```powershell
-# Install frontend dependencies
-npm install
+- **Bluetooth Latency:** Bluetooth A2DP hardware/stack buffering typically adds 150–300 ms of latency downstream of Windows. User-space software cannot eliminate wireless codec latency, though DualAudio provides per-output **Sync Offset (0–500 ms)** controls to align secondary devices when needed.
+- **Primary Device Delay:** Because Windows drives the primary default device directly for zero-interference playback, DualAudio can delay secondary outputs relative to each other, not the primary default device itself.
+- **No Arbitrary Per-App Routing:** Version 0.1 duplicates the Windows default playback mix rather than routing independent apps to separate outputs.
 
-# Run frontend unit tests
-npm test
+## Building & Testing
 
-# Run Tauri development window
-npm run tauri dev
+See [docs/building.md](docs/building.md), [docs/architecture.md](docs/architecture.md), [docs/audio-engine.md](docs/audio-engine.md), [docs/system-safety.md](docs/system-safety.md), and [docs/testing.md](docs/testing.md).
 
-# Run Rust checks
-cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-cargo test --manifest-path src-tauri/Cargo.toml
+## Contributing & Reporting Bugs
 
-# Production build
-npm run tauri build
-```
+1. Verify `npm test`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` pass before opening a pull request.
+2. When reporting audio issues, include your Windows version, primary default device, secondary output device(s), sample rates shown in DualAudio, and steps to reproduce.

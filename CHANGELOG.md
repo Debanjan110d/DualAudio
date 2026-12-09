@@ -2,9 +2,12 @@
 
 All notable changes to DualAudio are documented in this file.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-09
 
-### Phase 0 & Phase 1
-- Documented WASAPI loopback + per-device playback architecture in `docs/architecture.md` and `docs/system-safety.md`.
-- Initialized Tauri 2 + React (JavaScript) + Vite + Tailwind CSS v4 project shell in `D:\projects\DualAudio`.
-- Added `get_app_info` Tauri command, minimal `core:default` capabilities, Rust unit test, and Vitest frontend tests.
+### Added
+- **Phase 0 & 1:** Documented architecture and system-safety baseline (`docs/architecture.md`, `docs/system-safety.md`); initialized Tauri 2 + React (JavaScript) + Vite + Tailwind CSS v4 shell.
+- **Phase 2:** Read-only Windows Core Audio `eRender` device enumeration, form-factor/bus classification (`Bluetooth`, `WiredHeadphones`, `UsbAudio`, `Speakers`, `HdmiDisplay`), `IMMNotificationClient` live watcher, and pre/post Windows snapshot safety verification (`safety.rs`).
+- **Phase 3:** WASAPI shared-mode loopback capture (`capture.rs`) supporting Float32/Int16/Int24/Int32 PCM, silence/discontinuity handling, dBFS level telemetry, and bounded lock-free SPSC ring buffers (`audio_buffer.rs`).
+- **Phase 4 & 5:** Multi-device playback engine (`playback.rs`, `audio_router.rs`), ITU-R channel mapping and `rubato` asynchronous resampling (`resampler.rs`), PI clock-drift compensation and per-output delay offset (`synchronization.rs`), dynamic add/remove outputs, and automatic disconnection/reconnection recovery.
+- **Phase 6:** Complete Dashboard & Settings UI (`PrimarySourceCard`, `OutputDeviceCard`, `DeviceList`, `SettingsPage`), per-output volume/mute/sync-offset controls, and in-app read-only system safety inspector.
+- **Phase 7 & 8:** Automated unit, integration, and Vitest test suites, full documentation suite (`docs/*`), portable `dualaudio.exe`, and non-admin per-user NSIS Windows installer.

@@ -1,6 +1,8 @@
 use dualaudio_lib::audio::audio_buffer::create_frame_ring_buffer;
 use dualaudio_lib::audio::audio_router::AudioRouter;
-use dualaudio_lib::audio::audio_state::{EngineSettings, EngineStatus, OutputTargetConfig};
+use dualaudio_lib::audio::audio_state::{
+    EngineSettings, EngineStatus, OutputPlaybackStatus, OutputTargetConfig,
+};
 use dualaudio_lib::audio::device_manager::enumerate_render_devices;
 use dualaudio_lib::audio::errors::AudioError;
 use dualaudio_lib::safety::{capture_system_snapshot, verify_snapshots_unchanged};
@@ -76,20 +78,56 @@ fn integration_missing_secondary_output_is_isolated_and_cleanup_succeeds() {
         None,
     );
 
-    // Loopback capture can initialize even if the missing secondary output transitions to Error;
-    // stopping must cleanly release capture and leave Windows state unchanged.
     if let Ok(tel) = result {
         assert_eq!(tel.outputs.len(), 1);
-        assert_eq!(
-            tel.outputs[0].status,
-            dualaudio_lib::audio::audio_state::OutputPlaybackStatus::Error
-        );
+        assert_eq!(tel.outputs[0].status, OutputPlaybackStatus::Error);
     }
 
     let report = router.stop().unwrap();
     if let Some(rep) = report {
         assert!(rep.unchanged, "Differences: {:?}", rep.differences);
     }
+    let after = capture_system_snapshot().unwrap();
+    assert!(verify_snapshots_unchanged(&before, &after).unchanged);
+}
+
+#[test]
+fn integration_repeated_start_stop_cycles_clean_up_and_leave_system_unchanged() {
+    let devices = enumerate_render_devices().unwrap();
+    if devices.default_device.is_none() {
+        return;
+    }
+
+    let before = capture_system_snapshot().unwrap();
+    let mut router = AudioRouter::new();
+
+    for cycle in 0..3 {
+        let _ = router.start(
+            vec![OutputTargetConfig {
+                device_id: format!("{{0.0.0.00000000}}.{{missing-cycle-{cycle}}}"),
+                volume: 0.9,
+                muted: false,
+                delay_ms: 20,
+            }],
+            Some(EngineSettings {
+                buffer_ms: 80,
+                auto_reconnect: true,
+                drift_compensation: true,
+            }),
+        );
+        let report = router.stop().unwrap();
+        if let Some(rep) = report {
+            assert!(
+                rep.unchanged,
+                "Cycle {cycle} altered Windows defaults: {:?}",
+                rep.differences
+            );
+        }
+        let tel = router.telemetry();
+        assert_eq!(tel.status, EngineStatus::Idle);
+        assert!(tel.outputs.is_empty());
+    }
+
     let after = capture_system_snapshot().unwrap();
     assert!(verify_snapshots_unchanged(&before, &after).unchanged);
 }
@@ -111,6 +149,5 @@ fn integration_multi_output_ring_buffers_isolate_slow_consumer() {
 
     assert_eq!(stats_fast.overruns.load(Ordering::Relaxed), 0);
     assert_eq!(stats_fast.underruns.load(Ordering::Relaxed), 0);
-    // Slow consumer only holds 128 frames out of 320 pushed -> 192 dropped safely without blocking fast output.
     assert_eq!(stats_slow.overruns.load(Ordering::Relaxed), 192);
 }
