@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --font-sans: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
@@ -9,6 +11,11 @@ body {
   font-family: var(--font-sans);
   background-color: #f6f7f9;
   color: #0f172a;
+}
+
+html.dark body {
+  background-color: #0b0f17;
+  color: #e6edf7;
 }
 
 code,

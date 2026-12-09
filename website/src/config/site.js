@@ -8,5 +8,5 @@ export const SITE_CONFIG = {
   installerUrl: "https://github.com/Debanjan110d/DualAudio/releases/latest",
   portableFileName: "dualaudio.exe",
   githubRepoUrl: "https://github.com/Debanjan110d/DualAudio",
-  buyMeAChaiUrl: "",
+  buyMeAChaiUrl: "https://buymeachai.in/debanjan110d",
 };

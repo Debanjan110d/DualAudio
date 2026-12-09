@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  Coffee,
   Headphones,
   Play,
   Power,
@@ -10,8 +9,8 @@ import {
   SlidersHorizontal,
   Square,
 } from "lucide-react";
+import BuyMeAChaiButton from "./components/BuyMeAChaiButton.jsx";
 import { formatEngineStatusLabel } from "./components/PrimarySourceCard.jsx";
-import { SUPPORT_CONFIG } from "./config/support.js";
 import { useDualAudioEngine } from "./hooks/useDualAudioEngine.js";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
@@ -201,26 +200,7 @@ function App() {
             </span>
           </div>
 
-          {SUPPORT_CONFIG.buyMeAChaiUrl ? (
-            <a
-              href={SUPPORT_CONFIG.buyMeAChaiUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
-            >
-              <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-              Buy Me a Chai
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setActiveTab("settings")}
-              className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
-            >
-              <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-              Buy Me a Chai
-            </button>
-          )}
+          <BuyMeAChaiButton variant="subtle" />
         </footer>
       </div>
     </div>

@@ -79,6 +79,8 @@ DualAudio is designed as a **temporary user-space audio layer**:
 - [docs/testing.md](docs/testing.md) — Automated & manual hardware test plan
 - [CONTRIBUTING.md](CONTRIBUTING.md) & [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
-## Support — Buy Me a Chai
+## Support — Buy me a chai
 
-DualAudio is free and open source. To enable your **Buy Me a Chai** support link before publishing, set `buyMeAChaiUrl` in [src/config/support.js](src/config/support.js) and [website/src/config/site.js](website/src/config/site.js).
+DualAudio is free and open source. If it saved you from fighting virtual audio cables, consider supporting ongoing maintenance:
+
+[![Buy me a chai](https://img.shields.io/badge/Buy_me_a_chai-%23FFC436?style=for-the-badge&logoColor=black&labelColor=FFC436)](https://buymeachai.in/debanjan110d)

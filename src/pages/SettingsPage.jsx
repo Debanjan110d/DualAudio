@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Coffee, ExternalLink, ShieldCheck } from "lucide-react";
-import { SUPPORT_CONFIG } from "../config/support.js";
+import { Coffee, ShieldCheck } from "lucide-react";
+import BuyMeAChaiButton from "../components/BuyMeAChaiButton.jsx";
 import { getSystemSafetySnapshot } from "../services/tauri.js";
 
 export default function SettingsPage({ settings, onSaveSettings }) {
@@ -188,22 +188,7 @@ export default function SettingsPage({ settings, onSaveSettings }) {
             </div>
           </div>
 
-          {SUPPORT_CONFIG.buyMeAChaiUrl ? (
-            <a
-              href={SUPPORT_CONFIG.buyMeAChaiUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/25"
-            >
-              <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-              Buy Me a Chai
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-          ) : (
-            <span className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-[11px] text-slate-400">
-              Configure URL in src/config/support.js
-            </span>
-          )}
+          <BuyMeAChaiButton variant="pill" />
         </div>
       </section>
 

@@ -192,6 +192,8 @@ describe("DualAudio Dashboard & Settings UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByText("Audio Engine & Synchronization")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Buy Me a Chai" })).toBeInTheDocument();
+    const chaiLinks = screen.getAllByRole("link", { name: /Buy me a chai/i });
+    expect(chaiLinks[0]).toHaveAttribute("href", "https://buymeachai.in/debanjan110d");
 
     fireEvent.change(screen.getByLabelText("Jitter Buffer Size"), {
       target: { value: "80" },
